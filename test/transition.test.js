@@ -1,0 +1,51 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync,linkSync,realpathSync} from 'node:fs';
+import {join} from 'node:path';
+import {Engine} from '../lib/engine.js';
+import {inspectLedger} from '../scripts/verify-ledger.js';
+import {fixture,connection,event,secret} from './mock.js';
+
+test('offline review keeps receipts, tombstones, reservations, prompts and event pages intact',async t=>{
+  const {dir,engine,conn,call,gateway}=fixture(t);
+  const account={id:createHash('sha256').update(JSON.stringify(conn.config.profiles)).digest('hex')};
+  const action={operationId:'create:once',title:'private-data'};
+  const receipt=await call('session.create',action);
+  const scope=engine.context(conn,'default').scope;
+  const store=engine.store;
+  store.ensureRun(scope,'finished','s');
+  store.updateRun(scope,'finished',{status:'completed',state:'settled'});
+  const retired=store.retire(scope,'finished');
+  store.ensureRun(scope,'live','s');
+  store.append(scope,'live',event('live',0));
+  store.reserve(scope,'admission','fingerprint',{kind:'run.create'});
+  store.reserve(scope,'pending','answer',{kind:'run.approval',controlTarget:'control',runId:'live'});
+  store.reserve(engine.context(connection('other'),'default').scope,'another','other',{kind:'run.create'});
+  await engine.close();
+  const file=join(dir,'hermes.sqlite'),before=readFileSync(file);
+  const inspect=(input=conn,approved=conn.config.profiles)=>inspectLedger(realpathSync(dir),{...input,account},approved);
+  const review=inspect();
+  assert.deepEqual(review.counts,{actions:3,control_claims:1,run_slots:2,runs:1,retired_runs:1,events:1});
+  assert.deepEqual(review,inspect());
+  assert(!JSON.stringify(review).includes(secret));
+  assert(!JSON.stringify(review).includes('private-data'));
+  assert.throws(()=>inspect(conn,[]));
+  assert.notEqual(review.review,inspect(connection('other')).review);
+  assert.notEqual(review.review,inspect({...conn,credentials:{tokens:{default:'a-different-gateway-key'}}}).review);
+  assert.deepEqual(readFileSync(file),before);
+  const requests=gateway.calls.length;
+  const next=new Engine(dir,{fetch:gateway.fetch});
+  t.after(async()=>{if(!next.closed)await next.close()});
+  assert.deepEqual(await next.call(conn,'hermes.session.create',{profile:'default',...action}),receipt);
+  assert.equal((await next.call(conn,'hermes.action.get',{profile:'default',operationId:'pending'})).status,'uncertain');
+  assert.deepEqual(next.store.retired(scope,'finished'),retired);
+  assert.deepEqual(next.store.page(scope,'live',-1,10,0).events,[event('live',0)]);
+  assert.throws(()=>next.store.reserve(scope,'duplicate','other',{kind:'run.approval',controlTarget:'control'}),/prompt_already_attempted/);
+  assert.equal(gateway.calls.length,requests);
+  await next.close();
+  if(process.platform!=='win32'){
+    linkSync(file,join(dir,'alias'));
+    assert.throws(()=>inspect());
+  }
+});

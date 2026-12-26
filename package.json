@@ -10,6 +10,6 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:integration": "node --test test/integration/core.test.js",
-    "check": "node --check index.js && node --check lib/engine.js && node --check lib/store.js && node --check lib/sse.js && node --check lib/operations.js && node --check test/integration/core.test.js && node --check test/integration/network-guard.mjs"
+    "check": "node --check index.js && node --check entry.mjs && node --check isolated.js && node --check scripts/activate.js && node --check scripts/stage.js && node --check scripts/migrate.js && node --check scripts/verify-ledger.js && node --check lib/engine.js && node --check lib/store.js && node --check lib/sse.js && node --check lib/operations.js && node --check test/integration/core.test.js && node --check test/integration/network-guard.mjs"
   }
 }

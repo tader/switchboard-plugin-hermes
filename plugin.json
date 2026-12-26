@@ -2,6 +2,86 @@
   "id": "hermes",
   "name": "Hermes gateway",
   "version": "0.3.0",
-  "main": "index.js",
-  "description": "Profile-scoped Hermes Agent gateway operations and durable paginated run events, including over Switchboard peers."
+  "main": "isolated.js",
+  "description": "Profile-scoped Hermes Agent gateway operations and durable paginated run events, including over Switchboard peers.",
+  "apiReference": "openapi.json",
+  "permissions": {
+    "version": 1,
+    "required": [
+      {
+        "type": "program",
+        "name": "gateway",
+        "repository": "tader/switchboard-plugin-hermes",
+        "background": true,
+        "bridge": {
+          "gateway": {
+            "suffix": "gateway",
+            "read": [
+              "/operations/hermes.profiles.list",
+              "/operations/hermes.capabilities.get",
+              "/operations/hermes.sessions.list",
+              "/operations/hermes.session.get",
+              "/operations/hermes.session.history",
+              "/operations/hermes.run.status",
+              "/operations/hermes.run.events",
+              "/operations/hermes.action.get",
+              "/operations/hermes.retention.status"
+            ],
+            "write": [
+              "/operations/hermes.session.create",
+              "/operations/hermes.run.create",
+              "/operations/hermes.run.stop",
+              "/operations/hermes.run.approval",
+              "/operations/hermes.run.clarify",
+              "/operations/hermes.run.retire"
+            ]
+          }
+        },
+        "actions": [
+          "read"
+        ]
+      }
+    ],
+    "optional": [
+      {
+        "feature": "changes",
+        "reason": "Create sessions, run models, stop runs, answer prompts and retire snapshots",
+        "grants": [
+          {
+            "type": "program",
+            "name": "gateway",
+            "repository": "tader/switchboard-plugin-hermes",
+            "background": true,
+            "bridge": {
+              "gateway": {
+                "suffix": "gateway",
+                "read": [
+                  "/operations/hermes.profiles.list",
+                  "/operations/hermes.capabilities.get",
+                  "/operations/hermes.sessions.list",
+                  "/operations/hermes.session.get",
+                  "/operations/hermes.session.history",
+                  "/operations/hermes.run.status",
+                  "/operations/hermes.run.events",
+                  "/operations/hermes.action.get",
+                  "/operations/hermes.retention.status"
+                ],
+                "write": [
+                  "/operations/hermes.session.create",
+                  "/operations/hermes.run.create",
+                  "/operations/hermes.run.stop",
+                  "/operations/hermes.run.approval",
+                  "/operations/hermes.run.clarify",
+                  "/operations/hermes.run.retire"
+                ]
+              }
+            },
+            "actions": [
+              "write"
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }
