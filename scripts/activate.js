@@ -33,10 +33,18 @@ ${checkout}
 `;
   const existing=read('README.md');
   const connection=existing.indexOf('`profiles` is a nonsecret');
+  const credentials=existing.indexOf('The plugin returns those values');
+  const receipts=existing.indexOf('Receipts/events are scoped');
+  const lifecycle=existing.indexOf('Connection deletion revokes pending nonces');
+  const bounds=existing.indexOf('## Bounds and lifecycle');
   const end=existing.indexOf('`dispose()` aborts readers');
-  check(connection>0 && end>connection);
+  check(connection>0 && credentials>connection && receipts>credentials && lifecycle>receipts && bounds>lifecycle && end>bounds);
   const docs=read('development/isolation/setup.md').replaceAll('CORE_RELEASE_TAG',tag)
-    +'\n'+existing.slice(connection,end)
+    +'\n'+existing.slice(connection,credentials)
+    +'Switchboard stores the keys encrypted and shares them with the approved gateway program. The isolated worker has no access to the keys. Use 1–16 distinct profiles and keys of 16–4096 visible ASCII characters each.\n\n'
+    +existing.slice(receipts,lifecycle)
+    +'Switchboard stops the gateway program on connection, credential or access changes. This may interrupt other collectors. Read the event page again to resume.\n\n'
+    +existing.slice(bounds,end)
     +'The gateway program starts on first authorized use. Removal of access or a program change stops its process. Read saved receipts and inspect remote state before retrying interrupted work.\n';
   return new Map([[checkFile,ci],['README.md',docs],['release-please-config.json',pretty(releases)],
     ['openapi.json',pretty(reference)],['plugin.json',pretty(staged)]]);

@@ -49,11 +49,12 @@ test('stopped migration retains receipts and keys, starts no program, then opt-i
   stageWorker(dir);
   const hash=stageProgram(directory);
   assert.equal(bridgeDigest(directory),hash);
+  const pkg=isolatedPackage(dir,staged,target);
   if(JSON.parse(readFileSync('plugin.json')).main==='isolated.js'){
     assert.deepEqual(JSON.parse(readFileSync('openapi.json')),reference);
     assert.deepEqual(JSON.parse(readFileSync('plugin.json')),staged);
+    assert.equal(isolatedPackage(process.cwd(),staged,target).digest,pkg.digest);
   }
-  const pkg=isolatedPackage(dir,staged,target);
   assert.equal(Object.keys(pkg.apiReference.paths).length,operations.length);
   saveDecision('hermes',approve(pkg,'admin',['changes']));
   const id='c',user='u',tokens={default:secret},profiles=[{id:'default',baseUrl:'http://127.0.0.1:'+upstream.address().port}];
