@@ -91,6 +91,13 @@ for (const release of releases) test(`Switchboard ${release.tag} (${release.role
         const installed = path.join(data, 'plugins/hermes'); fs.mkdirSync(installed, { recursive: true });
         // Never recursively copy the fixture's own core/data back into itself.
         for (const file of ['plugin.json', 'package.json', 'index.js', 'lib', 'types']) fs.cpSync(path.join(pluginRoot, file), path.join(installed, file), { recursive: true });
+        // This historical compatibility job deliberately exercises the original loader.
+        // Current isolated installations are covered separately against their pinned host.
+        const config=JSON.parse(fs.readFileSync(path.join(installed,'plugin.json'),'utf8'));
+        if(config.main==='isolated.js'){
+          const {permissions,apiReference,...legacy}=config;
+          fs.writeFileSync(path.join(installed,'plugin.json'),JSON.stringify({...legacy,main:'index.js'}));
+        }
       }
       const port = await availablePort(); let output = '';
       const child = spawn(process.execPath, ['--import', path.join(pluginRoot, 'test/integration/network-guard.mjs'), 'server/main.ts'], {
