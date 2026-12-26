@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/tader/switchboard-plugin-hermes/compare/v0.3.0...v0.4.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* isolate gateway profiles and protect offline upgrades ([#11](https://github.com/tader/switchboard-plugin-hermes/issues/11))
+
+### Features
+
+* isolate gateway profiles and protect offline upgrades ([#11](https://github.com/tader/switchboard-plugin-hermes/issues/11)) ([713aab2](https://github.com/tader/switchboard-plugin-hermes/commit/713aab298d5b71c9d39750dc45f0f3b44db673f6))
+
 ## [0.3.0](https://github.com/tader/switchboard-plugin-hermes/compare/v0.2.0...v0.3.0) (2026-11-06)
 
 
