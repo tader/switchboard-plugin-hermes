@@ -1,7 +1,7 @@
 {
   "id": "hermes",
   "name": "Hermes gateway",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "main": "index.js",
   "description": "Profile-scoped Hermes Agent gateway operations and durable paginated run events, including over Switchboard peers."
 }
