@@ -11,11 +11,6 @@
           "type": "json",
           "path": "plugin.json",
           "jsonpath": "$.version"
-        },
-        {
-          "type": "json",
-          "path": "openapi.json",
-          "jsonpath": "$.info.version"
         }
       ],
       "include-component-in-tag": false

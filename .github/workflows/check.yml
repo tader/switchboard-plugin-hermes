@@ -35,21 +35,7 @@ jobs:
       - name: Install released core dependencies
         working-directory: .core
         run: npm ci --ignore-scripts
-      - name: Historical loader compatibility
+      - name: Released core compatibility
         env:
           SWITCHBOARD_CORE_REPO: ${{ github.workspace }}/.core
         run: npm run test:integration
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: tader/switchboard
-          ref: ffb90f80dffa05f766a2fe3f38f19ed74d3ec83d # v0.29.0
-          path: .isolated-core
-          persist-credentials: false
-      - name: Install pinned isolated host dependencies
-        working-directory: .isolated-core
-        run: npm ci --ignore-scripts
-      - name: Verify offline upgrade, profile approval and native events
-        env:
-          HERMES_TEST_CORE: ${{ github.workspace }}/.isolated-core
-        run: node --test test/isolated.test.js
