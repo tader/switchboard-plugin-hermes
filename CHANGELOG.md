@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.5.0](https://github.com/tader/switchboard-plugin-hermes/compare/v0.4.0...v0.5.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* restore the classic plugin implementation for the pre-isolation runtime ([#13](https://github.com/tader/switchboard-plugin-hermes/issues/13))
+
+### Features
+
+* restore the classic plugin implementation for the pre-isolation runtime ([#13](https://github.com/tader/switchboard-plugin-hermes/issues/13)) ([58e72c0](https://github.com/tader/switchboard-plugin-hermes/commit/58e72c0cd779d829959b78be2758d69eae2365f0))
+
 ## [0.4.0](https://github.com/tader/switchboard-plugin-hermes/compare/v0.3.0...v0.4.0) (2026-12-26)
 
 
